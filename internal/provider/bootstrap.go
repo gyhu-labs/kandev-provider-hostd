@@ -51,6 +51,8 @@ type BootstrapInput struct {
 	// (agentruntime.go); Kandev launches its agents with npx on the VM.
 	InstallNode   bool
 	AgentPackages []string
+	// InstallGH installs the pinned GitHub CLI (ghcli.go) for Kandev's gh shim.
+	InstallGH bool
 	// RelayHost/RelayUpstream enable the loopback Git credential broker
 	// relay (edge/relay.go): RelayHost is the broker name from Kandev's
 	// api_url, RelayUpstream the public origin it is forwarded to.
@@ -96,7 +98,7 @@ func (sshBootstrapper) Bootstrap(ctx context.Context, in BootstrapInput) (*Boots
 	// Packages and binaries in parallel: apt is network-bound on the VM side,
 	// the uploads are bound by the plugin's uplink.
 	var wg sync.WaitGroup
-	errs := make([]error, 4)
+	errs := make([]error, 5)
 	if in.InstallNode {
 		wg.Add(1)
 		go func() {
@@ -106,6 +108,17 @@ func (sshBootstrapper) Bootstrap(ctx context.Context, in BootstrapInput) (*Boots
 				errs[3] = fmt.Errorf("node agent runtime: %w", err)
 			}
 			phase(in, "node_agent_runtime", s)
+		}()
+	}
+	if in.InstallGH {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			s := time.Now()
+			if _, err := conn.Run(ctx, ghCLIScript(defaultGHPin()), nil); err != nil {
+				errs[4] = fmt.Errorf("gh cli: %w", err)
+			}
+			phase(in, "gh_cli", s)
 		}()
 	}
 	if in.InstallTools {

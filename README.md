@@ -119,13 +119,29 @@ parallel with apt and the uploads, the bootstrap therefore:
 Node). Bump `NodeVersion`, both digests and `DefaultAgentPackages` together
 with the Kandev release.
 
+## GitHub CLI on the VM
+
+Kandev's agentctl puts a managed `gh` shim first on the agent's `PATH`; the
+shim injects the Git credential broker's per-task token and then runs the
+first real `gh` it finds on `PATH` (Kandev's own image ships one). A bare
+Debian VM has none, so `gh pr create` failed with `find real gh CLI:
+executable file not found in $PATH`. In parallel with the other bootstrap
+steps the provider therefore installs gh `2.106.0` from the official
+`github.com/cli/cli` release tarball (`gh_<version>_linux_amd64.tar.gz`) into
+`/opt/gh/<version>`, checked against the sha256 pinned in
+`internal/provider/ghcli.go` (equal to the release's `checksums.txt` and
+asset digest; build provenance verified with `gh attestation verify`), links
+it as `/usr/local/bin/gh` and fails Provision with a `gh cli: …` error unless
+`gh --version` reports the pinned version. No apt repository or installer
+script is used. `install_gh: false` skips it.
+
 ## Logs
 
 The plugin writes hclog JSON lines to the stderr it had before
 `pluginsdk.Serve`, so go-plugin forwards them to Kandev at their own level
 (plain lines would land at Debug). Kandev's pod log then shows, per
 operation, the VM create/adopt, the IP, each bootstrap phase with its
-duration (`ssh_ready`, `apt_docker_git`, `node_agent_runtime`,
+duration (`ssh_ready`, `apt_docker_git`, `node_agent_runtime`, `gh_cli`,
 `upload_agentctl`, `upload_edge`, `tls_leaf`, `services_ready`), `provision
 ready at +…` and every failure cause at warn. No secret is logged.
 

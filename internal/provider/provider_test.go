@@ -177,6 +177,10 @@ func TestProvisionIsIdempotentPerOperation(t *testing.T) {
 	if !f.boot.last.InstallNode || len(f.boot.last.AgentPackages) != 1 || f.boot.last.AgentPackages[0] != DefaultAgentPackages {
 		t.Fatalf("bootstrap must install node and %s by default, got %v %v", DefaultAgentPackages, f.boot.last.InstallNode, f.boot.last.AgentPackages)
 	}
+	// Kandev's gh shim needs a real gh on the VM to open the task's PR.
+	if !f.boot.last.InstallGH {
+		t.Fatal("bootstrap must install the GitHub CLI by default")
+	}
 }
 
 func TestProvisionRetriesNoFreeIPv4AndLostReply(t *testing.T) {
@@ -354,7 +358,7 @@ func TestManifestMatchesCode(t *testing.T) {
 		}
 	}
 	for _, k := range []string{cfgProject, cfgAPIBaseURL, cfgCPUMode, cfgCores, cfgRAMGB, cfgDiskGB, cfgImage, cfgMaxLifetime,
-		cfgSSHKeyID, cfgSSHUser, cfgPermittedCIDRs, cfgEdgePort, cfgInstallDocker, cfgInstallNode, cfgAgentPackages, cfgCACertPEM, cfgBrokerUpstream} {
+		cfgSSHKeyID, cfgSSHUser, cfgPermittedCIDRs, cfgEdgePort, cfgInstallDocker, cfgInstallNode, cfgInstallGH, cfgAgentPackages, cfgCACertPEM, cfgBrokerUpstream} {
 		if _, ok := pv.ProfileSchema.Properties[k]; !ok {
 			t.Errorf("profile option %s missing from profile_schema", k)
 		}

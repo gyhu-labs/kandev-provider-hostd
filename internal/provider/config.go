@@ -31,6 +31,7 @@ const (
 	cfgEdgePort       = "edge_port"
 	cfgInstallDocker  = "install_docker"
 	cfgInstallNode    = "install_node"
+	cfgInstallGH      = "install_gh"
 	cfgAgentPackages  = "agent_npm_packages"
 	cfgCACertPEM      = "ca_cert_pem"
 	cfgBrokerUpstream = "broker_upstream"
@@ -67,7 +68,10 @@ type Profile struct {
 	// AgentPackages into npx's cache (agentruntime.go).
 	InstallNode   bool
 	AgentPackages []string
-	CACertPEM     string
+	// InstallGH puts the pinned GitHub CLI on the VM (ghcli.go); Kandev's
+	// managed gh shim needs a real gh behind it to open the task's PR.
+	InstallGH bool
+	CACertPEM string
 	// BrokerUpstream is the public HTTPS origin (scheme://host[:port]) of the
 	// same Kandev, reachable from hostd VMs. When it differs from the host of
 	// Kandev's bootstrap api_url (typically an in-cluster name), the VM gets a
@@ -159,6 +163,7 @@ func ParseProfile(snap *pluginsdk.ExecutorProfileSnapshot) (*Profile, []*plugins
 	p.EdgePort = int(intField(cfgEdgePort, 8443, 1024, 65535))
 	p.InstallDocker = get(cfgInstallDocker, "true") != "false"
 	p.InstallNode = get(cfgInstallNode, "true") != "false"
+	p.InstallGH = get(cfgInstallGH, "true") != "false"
 	if pkgs, err := ParseAgentPackages(get(cfgAgentPackages, DefaultAgentPackages)); err != nil {
 		errs = append(errs, fieldErr(cfgAgentPackages, "invalid"))
 	} else {
