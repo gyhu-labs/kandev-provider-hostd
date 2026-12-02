@@ -68,13 +68,7 @@ export HOME=/root npm_config_update_notifier=false npm_config_fund=false npm_con
 V=%[1]s
 D=%[2]s/$V
 fail() { echo "node runtime: $*" >&2; exit 1; }
-fetch() {
-  if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 3 -o "$2" "$1"
-  elif command -v wget >/dev/null 2>&1; then wget -q -O "$2" "$1"
-  elif command -v python3 >/dev/null 2>&1; then python3 -I -c 'import sys,urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' "$1" "$2" 2>/dev/null
-  else return 1; fi
-}
-if [ "$("$D/bin/node" --version 2>/dev/null)" != "$V" ]; then
+%[6]sif [ "$("$D/bin/node" --version 2>/dev/null)" != "$V" ]; then
   if command -v xz >/dev/null 2>&1; then ext=tar.xz; sum=%[3]s; tf=J
   else ext=tar.gz; sum=%[4]s; tf=z; fi
   t=$(mktemp -d)
@@ -93,7 +87,7 @@ for b in node npm npx corepack; do ln -sf "$D/bin/$b" /usr/local/bin/$b; done
 export PATH=/usr/local/bin:$PATH
 [ "$(node --version)" = "$V" ] || fail "node --version is not $V"
 npx --version >/dev/null 2>&1 || fail "npx --version failed"
-`, NodeVersion, nodeInstallRoot, nodeSHA256TarXZ, nodeSHA256TarGZ, nodeDistBase)
+`, NodeVersion, nodeInstallRoot, nodeSHA256TarXZ, nodeSHA256TarGZ, nodeDistBase, fetchShellFunc)
 	for _, spec := range packages {
 		// `npx --package=<spec> -- <cmd>` keys the npx cache directory
 		// (~/.npm/_npx/<sha512(spec)[:16]>) by the same package list as

@@ -344,7 +344,7 @@ func (p *Provider) ProvisionExecutorEnvironment(ctx context.Context, req *plugin
 		IP: ip, User: prof.SSHUser, Signer: creds.SSHSigner, Resource: Handle(prof.Project, vmid),
 		RuntimePort: boot.RuntimePort, EdgePort: prof.EdgePort, Nonce: boot.Nonce, APIURL: boot.APIURL,
 		LeaseKey: lease.DeriveVMKey(creds.LeaseSecret, rc.GetOperationId()), InstallTools: prof.InstallDocker,
-		InstallNode: prof.InstallNode, AgentPackages: prof.AgentPackages,
+		InstallNode: prof.InstallNode, AgentPackages: prof.AgentPackages, InstallGH: prof.InstallGH,
 		RelayHost: relayHost, RelayUpstream: prof.BrokerUpstream,
 		Agentctl: agentctl, Edge: edgeBin,
 		SignCSR: func(csr []byte, leafIP net.IP) ([]byte, time.Time, error) {
