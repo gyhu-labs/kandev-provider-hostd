@@ -14,8 +14,8 @@ permissions:
   contents: read
 env:
   # Kandev release the package is verified against: the base of the live
-  # fork image (0.103.1-gyhu.N). Bump together with the Kandev deployment.
-  KANDEV_REF: v0.103.1
+  # fork image (0.106.0-gyhu.N). Bump together with the Kandev deployment.
+  KANDEV_REF: v0.106.0
   # pluginsdk version pinned in go.mod.
   PLUGINSDK_VERSION: v0.4.0
 jobs:
